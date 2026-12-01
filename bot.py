@@ -4,7 +4,7 @@ import json
 import asyncio
 import time
 import urllib.request
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
 from threading import Thread
 
 import gspread
@@ -30,6 +30,7 @@ WORKSHEET_NAME = "Transaksi"
 PORT = int(os.environ.get("PORT", 10000))
 WEBHOOK_BASE_URL = os.environ.get("RENDER_EXTERNAL_URL", "").rstrip('/')
 KEEP_ALIVE_INTERVAL = int(os.environ.get("KEEP_ALIVE_INTERVAL", 300))
+WIB = timezone(timedelta(hours=7), name="WIB")
 
 # Setup logging
 logging.basicConfig(
@@ -64,7 +65,7 @@ def home():
 
 @flask_app.route('/health')
 def health():
-    return {"status": "ok", "timestamp": datetime.now().isoformat()}
+    return {"status": "ok", "timestamp": datetime.now(WIB).isoformat()}
 
 @flask_app.route(f'/webhook', methods=['POST'])
 def webhook():
@@ -328,7 +329,7 @@ async def save_transaction(update, context, user_id, kategori, edit_msg=None):
         worksheet = get_or_create_worksheet(spreadsheet)
 
         row = [
-            datetime.now().strftime("%Y-%m-%d %H:%M"),  # tanggal jam menit, tanpa detik
+            datetime.now(WIB).strftime("%Y-%m-%d %H:%M WIB"),
             data['tipe'].capitalize(),
             data['nominal'],
             kategori,
