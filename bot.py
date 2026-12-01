@@ -329,7 +329,7 @@ async def save_transaction(update, context, user_id, kategori, edit_msg=None):
         worksheet = get_or_create_worksheet(spreadsheet)
 
         row = [
-            datetime.now(WIB).strftime("%Y-%m-%d %H:%M WIB"),
+            datetime.now(WIB).strftime("%Y-%m-%d %H:%M"),
             data['tipe'].capitalize(),
             data['nominal'],
             kategori,
